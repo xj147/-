@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คิดถึง - 文件管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+            font-weight: 300;
+        }
+        
+        .login-container {
+            padding: 40px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(5px);
+            margin: 40px auto;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            max-width: 500px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .login-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 500;
+            font-size: 1.05em;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4b6cb7;
+            box-shadow: 0 0 0 3px rgba(75, 108, 183, 0.2);
+        }
+        
+        .btn {
+            background: linear-gradient(90deg, #4b6cb7 0%, #3a56a0 100%);
+            color: white;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(75, 108, 183, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(75, 108, 183, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(90deg, #e74c3c 0%, #c0392b 100%);
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+        
+        .btn-danger:hover {
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(90deg, #27ae60 0%, #219653 100%);
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+        
+        .btn-success:hover {
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+        
+        .main-content {
+            padding: 30px;
+            display: none;
+            background: rgba(255, 255, 255, 0.7);
+        }
+        
+        .file-upload-section {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .file-list-section {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .file-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .file-table th,
+        .file-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .file-table th {
+            background: linear-gradient(90deg, #4b6cb7 0%, #3a56a0 100%);
+            color: white;
+            font-weight: 500;
+        }
+        
+        .file-table tr:nth-child(even) {
+            background-color: rgba(228, 237, 245, 0.3);
+        }
+        
+        .file-table tr:hover {
+            background-color: rgba(75, 108, 183, 0.1);
+        }
+        
+        .status-downloadable {
+            color: #27ae60;
+            font-weight: 600;
+        }
+        
+        .status-not-downloadable {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        
+        .logout-btn {
+            position: absolute;
+            right: 20px;
+            top: 25px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(231, 76, 60, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(231, 76, 60, 0.2);
+            font-weight: 500;
+        }
+        
+        .success-message {
+            color: #27ae60;
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(39, 174, 96, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(39, 174, 96, 0.2);
+            font-weight: 500;
+        }
+        
+        .upload-progress {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(236, 240, 241, 0.5);
+            border-radius: 8px;
+            display: none;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: rgba(236, 240, 241, 0.8);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4b6cb7 0%, #3a56a0 100%);
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>คิดถึง - 文件管理系统</h1>
+            <p>安全可靠的文件管理平台</p>
+            <button class="btn logout-btn" id="logoutBtn" style="display:none;" onclick="logout()">退出登录</button>
+        </div>
+        
+        <div class="login-container" id="loginContainer">
+            <h2>用户登录</h2>
+            <form class="login-form" id="loginForm" onsubmit="login(event)">
+                <div class="form-group">
+                    <label for="password">请输入密码：</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn">登录</button>
+            </form>
+            <div id="loginError" class="error-message" style="display:none;"></div>
+        </div>
+        
+        <div class="main-content" id="mainContent">
+            <div class="file-upload-section" id="uploadSection" style="display:none;">
+                <h3>文件上传</h3>
+                <form id="uploadForm" onsubmit="uploadFile(event)">
+                    <div class="form-group">
+                        <label for="fileInput">选择文件：</label>
+                        <input type="file" id="fileInput" name="file" accept=".doc,.docx,.pdf,.txt,.xls,.xlsx" required>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="allowDownload" checked> 允许下载
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-success">上传文件</button>
+                </form>
+                <div id="uploadProgress" class="upload-progress">
+                    <div>上传进度：</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+                <div id="uploadMessage" class="success-message" style="display:none;"></div>
+            </div>
+            
+            <div class="file-list-section">
+                <h3>文件列表</h3>
+                <div id="fileListMessage" class="error-message" style="display:none;"></div>
+                <table class="file-table">
+                    <thead>
+                        <tr>
+                            <th>文件名</th>
+                            <th>文件类型</th>
+                            <th>文件大小</th>
+                            <th>上传时间</th>
+                            <th>下载状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fileTableBody">
+                        <tr>
+                            <td colspan="6" style="text-align:center;">加载中...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let files = [];
+
+        // 登录功能
+        async function login(event) {
+            event.preventDefault();
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ password }),
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    currentUser = result.user;
+                    showMainContent();
+                    loadFiles();
+                } else {
+                    errorDiv.textContent = result.message || '登录失败';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                errorDiv.textContent = '网络错误，请稍后重试';
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginContainer').style.display = 'block';
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('password').value = '';
+            document.getElementById('loginError').style.display = 'none';
+        }
+
+        // 显示主内容
+        function showMainContent() {
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+            document.getElementById('logoutBtn').style.display = 'block';
+            
+            // 根据用户类型显示不同功能
+            if (currentUser && currentUser.role === 'ADMIN') {
+                document.getElementById('uploadSection').style.display = 'block';
+            }
+        }
+
+        // 加载文件列表
+        async function loadFiles() {
+            const messageDiv = document.getElementById('fileListMessage');
+            try {
+                const response = await fetch('/api/files');
+                
+                if (response.ok) {
+                    files = await response.json();
+                    displayFiles();
+                } else {
+                    messageDiv.textContent = '加载文件列表失败';
+                    messageDiv.style.display = 'block';
+                }
+            } catch (error) {
+                messageDiv.textContent = '网络错误，无法加载文件列表';
+                messageDiv.style.display = 'block';
+            }
+        }
+
+        // 显示文件列表
+        function displayFiles() {
+            const tbody = document.getElementById('fileTableBody');
+            tbody.innerHTML = '';
+            
+            if (files.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">暂无文件</td></tr>';
+                return;
+            }
+            
+            files.forEach(file => {
+                const row = document.createElement('tr');
+                const downloadStatus = file.allowDownload ? 
+                    '<span class="status-downloadable">可下载</span>' : 
+                    '<span class="status-not-downloadable">不可下载</span>';
+                
+                const downloadButton = file.allowDownload ? 
+                    `<button class="btn" onclick="downloadFile('${file.id}')">下载</button>` : 
+                    '<button class="btn" disabled>不可下载</button>';
+                
+                const deleteButton = (currentUser && currentUser.role === 'ADMIN') ? 
+                    `<button class="btn btn-danger" onclick="deleteFile('${file.id}')">删除</button>` : '';
+                
+                row.innerHTML = `
+                    <td>${file.name}</td>
+                    <td>${file.type}</td>
+                    <td>${formatFileSize(file.size)}</td>
+                    <td>${new Date(file.uploadTime).toLocaleString()}</td>
+                    <td>${downloadStatus}</td>
+                    <td>${downloadButton} ${deleteButton}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // 上传文件
+        async function uploadFile(event) {
+            event.preventDefault();
+            const fileInput = document.getElementById('fileInput');
+            const allowDownload = document.getElementById('allowDownload').checked;
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('请选择文件');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('allowDownload', allowDownload);
+            
+            const progressDiv = document.getElementById('uploadProgress');
+            const progressFill = document.getElementById('progressFill');
+            const messageDiv = document.getElementById('uploadMessage');
+            
+            progressDiv.style.display = 'block';
+            messageDiv.style.display = 'none';
+            
+            try {
+                const xhr = new XMLHttpRequest();
+                
+                // 监听上传进度
+                xhr.upload.addEventListener('progress', (e) => {
+                    if (e.lengthComputable) {
+                        const percentComplete = (e.loaded / e.total) * 100;
+                        progressFill.style.width = percentComplete + '%';
+                    }
+                });
+                
+                xhr.addEventListener('load', async () => {
+                    if (xhr.status === 200) {
+                        const result = JSON.parse(xhr.responseText);
+                        messageDiv.textContent = '文件上传成功！';
+                        messageDiv.className = 'success-message';
+                        messageDiv.style.display = 'block';
+                        progressDiv.style.display = 'none';
+                        fileInput.value = '';
+                        await loadFiles();
+                    } else {
+                        const result = JSON.parse(xhr.responseText);
+                        messageDiv.textContent = result.message || '文件上传失败';
+                        messageDiv.className = 'error-message';
+                        messageDiv.style.display = 'block';
+                        progressDiv.style.display = 'none';
+                    }
+                });
+                
+                xhr.addEventListener('error', () => {
+                    messageDiv.textContent = '网络错误，文件上传失败';
+                    messageDiv.className = 'error-message';
+                    messageDiv.style.display = 'block';
+                    progressDiv.style.display = 'none';
+                });
+                
+                xhr.open('POST', '/api/upload');
+                xhr.send(formData);
+                
+            } catch (error) {
+                messageDiv.textContent = '网络错误，文件上传失败';
+                messageDiv.className = 'error-message';
+                messageDiv.style.display = 'block';
+                progressDiv.style.display = 'none';
+            }
+        }
+
+        // 下载文件
+        async function downloadFile(fileId) {
+            try {
+                const response = await fetch(`/api/download/${fileId}`);
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const contentDisposition = response.headers.get('Content-Disposition');
+                    const filename = contentDisposition 
+                        ? contentDisposition.split('filename=')[1].replace(/"/g, '')
+                        : 'download';
+                    
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                } else {
+                    alert('下载失败，文件可能不存在或您没有权限');
+                }
+            } catch (error) {
+                alert('网络错误，下载失败');
+            }
+        }
+
+        // 删除文件
+        async function deleteFile(fileId) {
+            if (!confirm('确定要删除这个文件吗？')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/delete/${fileId}`, {
+                    method: 'DELETE',
+                });
+                
+                if (response.ok) {
+                    alert('文件删除成功');
+                    await loadFiles();
+                } else {
+                    const result = await response.json();
+                    alert(result.message || '删除失败');
+                }
+            } catch (error) {
+                alert('网络错误，删除失败');
+            }
+        }
+
+        // 页面加载时检查是否已登录
+        window.onload = function() {
+            // 检查本地存储是否有登录信息
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showMainContent();
+                loadFiles();
+            }
+        };
+    </script>
+</body>
+</html>
